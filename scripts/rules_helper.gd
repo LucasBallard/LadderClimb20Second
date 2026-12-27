@@ -8,3 +8,6 @@ static func legal_play(pot_value: int, played_value: int, ladder_direction: Ladd
 		return played_value >= pot_value
 	
 	return played_value <= pot_value
+
+static func pot_scoring(total_cards: int, black_cards: int, red_cards: int = 1) -> int:
+	return (total_cards + black_cards) * red_cards
