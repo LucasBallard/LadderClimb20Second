@@ -11,3 +11,6 @@ func generate_deck() -> void:
 	for suit in CardData.CardSuit:
 		for rank in CardData.CardRank:
 			draw_deck.append(CardData.new(CardData.CardSuit[suit], CardData.CardRank[rank]))
+
+func shuffle_cards(card_array: Array[CardData]) -> void:
+	card_array.shuffle()
