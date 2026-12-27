@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://b31clm6gj686q"]
-
-[ext_resource type="Script" uid="uid://bodelap1cf4b2" path="res://scripts/resources/card_data.gd" id="1_gpu6w"]
-
-[resource]
-script = ExtResource("1_gpu6w")
-suit = 1
-rank = 2
-metadata/_custom_type_script = "uid://bodelap1cf4b2"
