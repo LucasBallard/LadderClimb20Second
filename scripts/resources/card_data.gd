@@ -10,7 +10,7 @@ var rank: CardRank
 
 const BACK_TEXTURE: Texture2D = preload("res://assets/cards/backs/cardBack_red5.png")
 
-func _init(_suit: CardSuit = CardSuit.SPADES, _rank: CardRank = CardRank.ACE, _color: CardColor = CardColor.BLACK) -> void:
+func _init(_suit: CardSuit = CardSuit.SPADES, _rank: CardRank = CardRank.ACE) -> void:
 	self.suit = _suit
 	self.rank = _rank
 
