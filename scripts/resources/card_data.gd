@@ -1,14 +1,12 @@
 class_name CardData extends Resource
 
 enum CardSuit {SPADES,CLUBS,HEARTS,DIAMONDS}
-enum CardRank {ACE = 1, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, TEN}
+enum CardRank {ACE = 1, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, TEN, JACK = 11, QUEEN = 12, KING = 13}
 
-@export var suit: CardSuit
-@export var rank: CardRank
+var suit: CardSuit
+var rank: CardRank
 
 const BACK_TEXTURE: Texture2D = preload("res://assets/cards/backs/cardBack_red5.png")
-
-# Potentially have a visual ability tag on the card
 
 func _init(_suit: CardSuit = CardSuit.SPADES, _rank: CardRank = CardRank.ACE) -> void:
 	self.suit = _suit
@@ -34,4 +32,7 @@ func _get_suit_string() -> String:
 func _get_rank_string() -> String:
 	match self.rank:
 		CardRank.ACE: return "A"
+		CardRank.JACK: return "J"
+		CardRank.QUEEN: return "Q"
+		CardRank.KING: return "K"
 		_: return str(self.rank)
