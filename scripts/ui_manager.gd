@@ -1,5 +1,7 @@
 class_name UIManager extends Node
 
+signal card_clicked(data: CardData)
+
 var card_scene = preload("uid://cn01iaqipdsxj")
 
 enum CardLocation {PLAYER, OPPONENT, POT}
@@ -24,7 +26,8 @@ func instance_card(data: CardData, location: CardLocation) -> void:
 	match location:
 		CardLocation.PLAYER:
 			player_hand_container.add_child(card_instance)
-			card_instance.can_click = true
+			card_instance.isEnabled = true
+			card_instance.card_button_clicked.connect(_on_card_clicked)
 		CardLocation.OPPONENT:
 			opponent_hand_container.add_child(card_instance)
 		CardLocation.POT:
@@ -38,3 +41,6 @@ func update_timer_label(time: int) -> void:
 
 func update_score_label(amount: int) -> void:
 	score_label.text = str(amount)
+
+func _on_card_clicked(data: CardData) -> void:
+	card_clicked.emit(data)

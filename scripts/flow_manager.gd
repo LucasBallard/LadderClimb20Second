@@ -22,6 +22,7 @@ var current_score: int = 0
 var current_pot_total: int = 0
 
 func _ready() -> void:
+
 	generate_deck()
 	shuffle_cards(draw_deck)
 
@@ -35,6 +36,8 @@ func _ready() -> void:
 	# draw_cards(ai_hand, 4)
 
 	ui_manager.match_setup(max_timer, current_score, current_pot_total)
+
+	ui_manager.card_clicked.connect(_on_card_card_clicked)
 
 func generate_deck() -> void:
 	for suit in CardData.CardSuit:
@@ -70,7 +73,6 @@ func _on_round_timer_timeout() -> void:
 	time_remaining -= 1
 	timer_update.emit(time_remaining)
 	second_timer.start()
-
 
 func _on_card_card_clicked(data: CardData) -> void:
 	print("Card Clicked: %s" % [data.name])
