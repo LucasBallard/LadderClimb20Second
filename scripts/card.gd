@@ -1,6 +1,6 @@
 class_name Card extends Control
 
-signal card_clicked(data)
+signal card_clicked(data: CardData)
 
 @onready var card_texture: TextureRect = %CardTexture
 @onready var card_highlight: Panel = %PlayableHighlight
