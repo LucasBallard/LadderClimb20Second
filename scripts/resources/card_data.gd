@@ -1,8 +1,10 @@
 class_name CardData extends Resource
 
+enum CardColor {RED, BLACK}
 enum CardSuit {SPADES,CLUBS,HEARTS,DIAMONDS}
 enum CardRank {ACE = 1, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, TEN, JACK = 11, QUEEN = 12, KING = 13}
 
+var color: CardColor
 var suit: CardSuit
 var rank: CardRank
 
@@ -44,3 +46,6 @@ func _get_card_value() -> int:
 		CardRank.QUEEN: return 12
 		CardRank.KING: return 13
 		_: return int(self.rank)
+
+func _get_card_color() -> CardColor:
+	return self.color
