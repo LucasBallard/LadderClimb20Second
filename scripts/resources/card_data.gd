@@ -40,7 +40,7 @@ func _get_rank_string() -> String:
 		CardRank.KING: return "K"
 		_: return str(self.rank)
 
-func _get_card_value() -> int:
+func get_card_value() -> int:
 	match self.rank:
 		CardRank.ACE: return 1
 		CardRank.JACK: return 11
@@ -48,5 +48,5 @@ func _get_card_value() -> int:
 		CardRank.KING: return 13
 		_: return int(self.rank)
 
-func _get_card_color() -> CardColor:
+func get_card_color() -> CardColor:
 	return self.color
