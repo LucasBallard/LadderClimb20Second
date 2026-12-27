@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cc6qipgofemyy" path="res://scripts/flow_manager.gd" id="1_lnu2h"]
 [ext_resource type="Script" uid="uid://bndsngh3ulpdc" path="res://scripts/ui_manager.gd" id="2_lbhrr"]
-[ext_resource type="PackedScene" uid="uid://cn01iaqipdsxj" path="res://scenes/card.tscn" id="3_iywne"]
+[ext_resource type="Texture2D" uid="uid://dh4gy2wle48wc" path="res://assets/cards/backs/cardBack_green1.png" id="3_lnu2h"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bmwgd"]
 bg_color = Color(0.2185497, 0.43559867, 0.23700067, 1)
@@ -37,9 +37,11 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_bmwgd")
 script = ExtResource("1_lnu2h")
 
 [node name="UIManager" type="Node" parent="FlowManager" unique_id=729961808]
+unique_name_in_owner = true
 script = ExtResource("2_lbhrr")
 
 [node name="PlayerHandContainer" type="HBoxContainer" parent="FlowManager/UIManager" unique_id=266292165]
+unique_name_in_owner = true
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -51,20 +53,10 @@ offset_right = 286.0
 offset_bottom = 70.0
 grow_horizontal = 2
 grow_vertical = 0
-
-[node name="Card" parent="FlowManager/UIManager/PlayerHandContainer" unique_id=1289392795 instance=ExtResource("3_iywne")]
-layout_mode = 2
-
-[node name="Card2" parent="FlowManager/UIManager/PlayerHandContainer" unique_id=1643357596 instance=ExtResource("3_iywne")]
-layout_mode = 2
-
-[node name="Card3" parent="FlowManager/UIManager/PlayerHandContainer" unique_id=1172062516 instance=ExtResource("3_iywne")]
-layout_mode = 2
-
-[node name="Card4" parent="FlowManager/UIManager/PlayerHandContainer" unique_id=883423956 instance=ExtResource("3_iywne")]
-layout_mode = 2
+mouse_filter = 2
 
 [node name="OpponentHandContainer" type="HBoxContainer" parent="FlowManager/UIManager" unique_id=3446358]
+unique_name_in_owner = true
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -74,19 +66,8 @@ offset_right = 286.0
 offset_bottom = 120.0
 grow_horizontal = 2
 
-[node name="Card" parent="FlowManager/UIManager/OpponentHandContainer" unique_id=810070070 instance=ExtResource("3_iywne")]
-layout_mode = 2
-
-[node name="Card2" parent="FlowManager/UIManager/OpponentHandContainer" unique_id=1378049319 instance=ExtResource("3_iywne")]
-layout_mode = 2
-
-[node name="Card3" parent="FlowManager/UIManager/OpponentHandContainer" unique_id=939376285 instance=ExtResource("3_iywne")]
-layout_mode = 2
-
-[node name="Card4" parent="FlowManager/UIManager/OpponentHandContainer" unique_id=1437312110 instance=ExtResource("3_iywne")]
-layout_mode = 2
-
-[node name="PotContiner" type="CenterContainer" parent="FlowManager/UIManager" unique_id=1140826202]
+[node name="PotContainer" type="CenterContainer" parent="FlowManager/UIManager" unique_id=1140826202]
+unique_name_in_owner = true
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -99,8 +80,11 @@ offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Card" parent="FlowManager/UIManager/PotContiner" unique_id=1303180130 instance=ExtResource("3_iywne")]
+[node name="TextureRect" type="TextureRect" parent="FlowManager/UIManager/PotContainer" unique_id=833269637]
+modulate = Color(1, 1, 1, 0.15686275)
 layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_lnu2h")
 
 [node name="TimerLabel" type="Label" parent="FlowManager/UIManager" unique_id=1279742662]
 unique_name_in_owner = true
@@ -112,7 +96,6 @@ offset_top = -60.5
 offset_right = 415.0
 offset_bottom = 60.5
 grow_vertical = 2
-text = "20"
 label_settings = SubResource("LabelSettings_6u4wf")
 
 [node name="MeasureLabel" type="Label" parent="FlowManager/UIManager/TimerLabel" unique_id=1279499996]
@@ -144,7 +127,6 @@ offset_right = -299.0
 offset_bottom = 23.0
 grow_horizontal = 0
 grow_vertical = 2
-text = "0"
 label_settings = SubResource("LabelSettings_ktuci")
 horizontal_alignment = 1
 
@@ -174,7 +156,6 @@ offset_right = 26.5
 offset_bottom = 195.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "0"
 label_settings = SubResource("LabelSettings_kg30u")
 horizontal_alignment = 1
 

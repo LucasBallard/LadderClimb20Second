@@ -1,1 +1,39 @@
-extends Node
+class_name UIManager extends Node
+
+var card_scene = preload("uid://cn01iaqipdsxj")
+
+enum CardLocation {PLAYER, OPPONENT, POT}
+
+@onready var player_hand_container = %PlayerHandContainer
+@onready var opponent_hand_container = %OpponentHandContainer
+@onready var pot_container = %PotContainer
+@onready var timer_label = %TimerLabel
+@onready var score_label = %ScoreLabel
+@onready var pot_total_label = %PotTotalLabel
+
+func match_setup(timer_amount: int, score_amount: int, pot_amount: int) -> void:
+	update_timer_label(timer_amount)
+	update_score_label(score_amount)
+	update_pot_total(pot_amount)
+
+func instance_card(data: CardData, location: CardLocation) -> void:
+	var card_instance = card_scene.instantiate()
+
+	card_instance.data = data
+	
+	match location:
+		CardLocation.PLAYER:
+			player_hand_container.add_child(card_instance)
+		CardLocation.OPPONENT:
+			opponent_hand_container.add_child(card_instance)
+		CardLocation.POT:
+			pot_container.add_child(card_instance)
+
+func update_pot_total(amount:int) -> void:
+	pot_total_label.text = str(amount)
+
+func update_timer_label(time: int) -> void:
+	timer_label.text = str(time)
+
+func update_score_label(amount: int) -> void:
+	score_label.text = str(amount)
