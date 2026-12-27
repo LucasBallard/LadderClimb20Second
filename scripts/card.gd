@@ -23,4 +23,4 @@ func toggle_is_playable_highlight(isPlayable: bool) -> void:
 	card_highlight.visible = !isPlayable
 
 func _on_select_button_pressed() -> void:
-	emit_signal("card_clicked",data)
+	card_clicked.emit(data)
