@@ -11,3 +11,8 @@ static func legal_play(pot_value: int, played_value: int, ladder_direction: Ladd
 
 static func pot_scoring(total_cards: int, black_cards: int, red_cards: int = 1) -> int:
 	return (total_cards + black_cards) * red_cards
+
+
+static func pot_cap_check(pot_total: int, pot_cap_value: int) -> bool:
+	
+	return pot_total >= pot_cap_value
