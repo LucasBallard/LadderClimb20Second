@@ -1,18 +1,192 @@
 [gd_scene format=3 uid="uid://cmn18vwgtxggs"]
 
+[ext_resource type="Script" uid="uid://cc6qipgofemyy" path="res://scripts/flow_manager.gd" id="1_lnu2h"]
+[ext_resource type="Script" uid="uid://bndsngh3ulpdc" path="res://scripts/ui_manager.gd" id="2_lbhrr"]
+[ext_resource type="PackedScene" uid="uid://cn01iaqipdsxj" path="res://scenes/card.tscn" id="3_iywne"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bmwgd"]
 bg_color = Color(0.2185497, 0.43559867, 0.23700067, 1)
 
+[sub_resource type="LabelSettings" id="LabelSettings_6u4wf"]
+font_size = 88
+
+[sub_resource type="LabelSettings" id="LabelSettings_6ligt"]
+font_size = 40
+
+[sub_resource type="LabelSettings" id="LabelSettings_ktuci"]
+font_size = 40
+
+[sub_resource type="LabelSettings" id="LabelSettings_sy11y"]
+font_size = 30
+
+[sub_resource type="LabelSettings" id="LabelSettings_kg30u"]
+font_size = 40
+
 [node name="Game" type="Node" unique_id=1103680069]
 
-[node name="FlowManager" type="Node" parent="." unique_id=1035726655]
-
-[node name="UIManager" type="Node" parent="FlowManager" unique_id=729961808]
-
 [node name="PlayAreaBackground" type="Panel" parent="." unique_id=791089247]
+z_index = -1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bmwgd")
+
+[node name="FlowManager" type="Node" parent="." unique_id=1035726655]
+script = ExtResource("1_lnu2h")
+
+[node name="UIManager" type="Node" parent="FlowManager" unique_id=729961808]
+script = ExtResource("2_lbhrr")
+
+[node name="PlayerHandContainer" type="HBoxContainer" parent="FlowManager/UIManager" unique_id=266292165]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -286.0
+offset_top = -120.0
+offset_right = 286.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Card" parent="FlowManager/UIManager/PlayerHandContainer" unique_id=1289392795 instance=ExtResource("3_iywne")]
+layout_mode = 2
+
+[node name="Card2" parent="FlowManager/UIManager/PlayerHandContainer" unique_id=1643357596 instance=ExtResource("3_iywne")]
+layout_mode = 2
+
+[node name="Card3" parent="FlowManager/UIManager/PlayerHandContainer" unique_id=1172062516 instance=ExtResource("3_iywne")]
+layout_mode = 2
+
+[node name="Card4" parent="FlowManager/UIManager/PlayerHandContainer" unique_id=883423956 instance=ExtResource("3_iywne")]
+layout_mode = 2
+
+[node name="OpponentHandContainer" type="HBoxContainer" parent="FlowManager/UIManager" unique_id=3446358]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -286.0
+offset_top = -70.0
+offset_right = 286.0
+offset_bottom = 120.0
+grow_horizontal = 2
+
+[node name="Card" parent="FlowManager/UIManager/OpponentHandContainer" unique_id=810070070 instance=ExtResource("3_iywne")]
+layout_mode = 2
+
+[node name="Card2" parent="FlowManager/UIManager/OpponentHandContainer" unique_id=1378049319 instance=ExtResource("3_iywne")]
+layout_mode = 2
+
+[node name="Card3" parent="FlowManager/UIManager/OpponentHandContainer" unique_id=939376285 instance=ExtResource("3_iywne")]
+layout_mode = 2
+
+[node name="Card4" parent="FlowManager/UIManager/OpponentHandContainer" unique_id=1437312110 instance=ExtResource("3_iywne")]
+layout_mode = 2
+
+[node name="PotContiner" type="CenterContainer" parent="FlowManager/UIManager" unique_id=1140826202]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" parent="FlowManager/UIManager/PotContiner" unique_id=1303180130 instance=ExtResource("3_iywne")]
+layout_mode = 2
+
+[node name="TimerLabel" type="Label" parent="FlowManager/UIManager" unique_id=1279742662]
+unique_name_in_owner = true
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 294.0
+offset_top = -60.5
+offset_right = 415.0
+offset_bottom = 60.5
+grow_vertical = 2
+text = "20"
+label_settings = SubResource("LabelSettings_6u4wf")
+
+[node name="MeasureLabel" type="Label" parent="FlowManager/UIManager/TimerLabel" unique_id=1279499996]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -21.0
+offset_top = -70.5
+offset_right = 19.0
+offset_bottom = -15.5
+grow_horizontal = 0
+grow_vertical = 0
+text = "s"
+label_settings = SubResource("LabelSettings_6ligt")
+
+[node name="ScoreLabel" type="Label" parent="FlowManager/UIManager" unique_id=1893512598]
+unique_name_in_owner = true
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -389.0
+offset_top = -32.0
+offset_right = -299.0
+offset_bottom = 23.0
+grow_horizontal = 0
+grow_vertical = 2
+text = "0"
+label_settings = SubResource("LabelSettings_ktuci")
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="FlowManager/UIManager/ScoreLabel" unique_id=1613411779]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -47.5
+offset_top = -34.5
+offset_right = 47.5
+offset_bottom = 7.5
+grow_horizontal = 2
+text = "SCORE"
+label_settings = SubResource("LabelSettings_sy11y")
+
+[node name="PotTotalLabel" type="Label" parent="FlowManager/UIManager" unique_id=852258346]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = 124.0
+offset_right = 26.5
+offset_bottom = 195.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "0"
+label_settings = SubResource("LabelSettings_kg30u")
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="FlowManager/UIManager/PotTotalLabel" unique_id=264722460]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -20.0
+offset_top = -14.0
+offset_right = 20.0
+offset_bottom = 9.0
+grow_horizontal = 2
+text = "POT"
+horizontal_alignment = 1
