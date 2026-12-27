@@ -171,3 +171,8 @@ offset_bottom = 9.0
 grow_horizontal = 2
 text = "POT"
 horizontal_alignment = 1
+
+[node name="SecondTimer" type="Timer" parent="FlowManager/UIManager" unique_id=661676445]
+unique_name_in_owner = true
+
+[connection signal="timeout" from="FlowManager/UIManager/SecondTimer" to="FlowManager" method="_on_round_timer_timeout"]

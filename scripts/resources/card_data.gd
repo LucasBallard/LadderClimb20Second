@@ -8,6 +8,8 @@ var color: CardColor
 var suit: CardSuit
 var rank: CardRank
 
+var name: String
+
 const BACK_TEXTURE: Texture2D = preload("res://assets/cards/backs/cardBack_red5.png")
 
 func _init(_suit: CardSuit = CardSuit.SPADES, _rank: CardRank = CardRank.ACE) -> void:
@@ -18,6 +20,8 @@ func _init(_suit: CardSuit = CardSuit.SPADES, _rank: CardRank = CardRank.ACE) ->
 		self.color = CardColor.BLACK
 	else:
 		self.color = CardColor.RED
+
+	name = "%s of %s" % [_get_rank_string(), _get_suit_string()]
 
 func get_face_texture() -> Texture2D:
 	var suit_str: String = _get_suit_string()

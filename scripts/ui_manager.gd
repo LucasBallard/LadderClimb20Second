@@ -24,6 +24,7 @@ func instance_card(data: CardData, location: CardLocation) -> void:
 	match location:
 		CardLocation.PLAYER:
 			player_hand_container.add_child(card_instance)
+			card_instance.can_click = true
 		CardLocation.OPPONENT:
 			opponent_hand_container.add_child(card_instance)
 		CardLocation.POT:

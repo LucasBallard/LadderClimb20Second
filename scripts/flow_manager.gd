@@ -70,3 +70,7 @@ func _on_round_timer_timeout() -> void:
 	time_remaining -= 1
 	timer_update.emit(time_remaining)
 	second_timer.start()
+
+
+func _on_card_card_clicked(data: CardData) -> void:
+	print("Card Clicked: %s" % [data.name])
