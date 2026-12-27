@@ -1,8 +1,5 @@
 [gd_scene format=3 uid="uid://cmn18vwgtxggs"]
 
-[ext_resource type="PackedScene" uid="uid://cn01iaqipdsxj" path="res://scenes/card.tscn" id="1_eotx8"]
-[ext_resource type="Resource" uid="uid://b31clm6gj686q" path="res://scripts/resources/two_clubs.tres" id="2_x8522"]
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bmwgd"]
 bg_color = Color(0.2185497, 0.43559867, 0.23700067, 1)
 
@@ -22,11 +19,3 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bmwgd")
-
-[node name="Card" parent="." unique_id=1289392795 instance=ExtResource("1_eotx8")]
-layout_mode = 0
-offset_left = 311.0
-offset_top = 344.0
-offset_right = 451.0
-offset_bottom = 534.0
-data = ExtResource("2_x8522")

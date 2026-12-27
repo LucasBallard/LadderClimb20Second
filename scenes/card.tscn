@@ -43,6 +43,7 @@ texture = ExtResource("1_d81rb")
 
 [node name="PlayableHighlight" type="Panel" parent="CardVisuals" unique_id=73414362]
 unique_name_in_owner = true
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
