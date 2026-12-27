@@ -7,3 +7,7 @@ var pot_cards = Array[CardData]
 
 @export var hand_size: int = 4
 
+func generate_deck() -> void:
+	for suit in CardData.CardSuit:
+		for rank in CardData.CardRank:
+			draw_deck.append(CardData.new(CardData.CardSuit[suit], CardData.CardRank[rank]))
