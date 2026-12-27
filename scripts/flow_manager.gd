@@ -1,11 +1,13 @@
 extends Node
 
+@export var hand_size: int = 4
+
+enum GamePhase {REVEAL, PLAYER_TURN, AI_TURN, ROUND_END}
+
 var draw_deck = Array[CardData]
 var player_hand = Array[CardData]
 var ai_hand = Array[CardData]
 var pot_cards = Array[CardData]
-
-@export var hand_size: int = 4
 
 func generate_deck() -> void:
 	for suit in CardData.CardSuit:
