@@ -13,7 +13,11 @@ const BACK_TEXTURE: Texture2D = preload("res://assets/cards/backs/cardBack_red5.
 func _init(_suit: CardSuit = CardSuit.SPADES, _rank: CardRank = CardRank.ACE, _color: CardColor = CardColor.BLACK) -> void:
 	self.suit = _suit
 	self.rank = _rank
-	self.color = _color
+
+	if self.suit == CardSuit.SPADES or self.suit == CardSuit.CLUBS:
+		self.color = CardColor.BLACK
+	else:
+		self.color = CardColor.RED
 
 func get_face_texture() -> Texture2D:
 	var suit_str: String = _get_suit_string()
