@@ -19,6 +19,8 @@ var time_remaining: int = 20
 var current_score: int = 0
 var current_pot_total: int = 0
 
+var current_ladder_direction: RulesHelper.LadderDirection = RulesHelper.LadderDirection.ASCENDING
+
 func _ready() -> void:
 
 	generate_deck()
@@ -57,18 +59,17 @@ func _set_phase(next_phase: GamePhase) -> void:
 	match current_phase:
 		GamePhase.ROUND_START:
 			second_timer.stop()
-			ui_manager.set_player_hand_disabled(true)
+			ui_manager.set_player_hand_enabled_state(false)
 		GamePhase.PLAYER_TURN:
 			if second_timer.is_stopped() and time_remaining > 0:
 				second_timer.start()
-			ui_manager.set_player_hand_disabled(false)
+			ui_manager.set_player_hand_enabled_state(true)
 		GamePhase.AI_TURN:
-			ui_manager.set_player_hand_disabled(true)
+			ui_manager.set_player_hand_enabled_state(false)
 		GamePhase.ROUND_END:
 			second_timer.stop()
-			ui_manager.set_player_hand_disabled(true)
+			ui_manager.set_player_hand_enabled_state(false)
 			print("ROUND OVER : Final Score: %d" % current_score)
-
 
 func _on_round_timer_timeout() -> void:
 	
@@ -85,9 +86,22 @@ func _on_round_timer_timeout() -> void:
 	
 	second_timer.start()
 
+func _move_card_between_arrays(data: CardData, current_array: Array[CardData], destination_array: Array[CardData]):
+	var current_index = current_array.find(data)
+
+	var current_card = current_array.pop_at(current_index)
+
+	destination_array.append(current_card)
+
 func _on_card_card_clicked(data: CardData) -> void:
 
 	if current_phase != GamePhase.PLAYER_TURN:
 		return
 
+	if RulesHelper.legal_play(current_pot_total, data.get_card_value(), current_ladder_direction):
+		_move_card_between_arrays(data, player_hand, pot_cards)
+		ui_manager.instance_card(data, ui_manager.CardLocation.POT)
+
 	print("Card Clicked: %s" % [data.name])
+
+
