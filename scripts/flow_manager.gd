@@ -37,6 +37,8 @@ func _ready() -> void:
 	
 	for card in player_hand:
 		ui_manager.instance_card(card, ui_manager.CardLocation.PLAYER)
+	
+	ui_manager.update_player_hand_playable(get_top_pot_card_value(), current_ladder_direction)
 
 	#Populate the AI's hand
 	# _draw_cards(ai_hand, hand_size)
@@ -68,16 +70,16 @@ func _set_phase(next_phase: GamePhase) -> void:
 	match current_phase:
 		GamePhase.ROUND_START:
 			second_timer.stop()
-			ui_manager.set_player_hand_enabled_state(false)
+			ui_manager.disable_player_hand(true)
 		GamePhase.PLAYER_TURN:
-			if second_timer.is_stopped() and time_remaining > 0:
-				second_timer.start()
-			ui_manager.set_player_hand_enabled_state(true)
+			# if second_timer.is_stopped() and time_remaining > 0:
+				# second_timer.start()
+			ui_manager.update_player_hand_playable(get_top_pot_card_value(), current_ladder_direction)
 		GamePhase.AI_TURN:
-			ui_manager.set_player_hand_enabled_state(false)
+			ui_manager.disable_player_hand(true)
 		GamePhase.ROUND_END:
 			second_timer.stop()
-			ui_manager.set_player_hand_enabled_state(false)
+			ui_manager.disable_player_hand(false)
 			print("ROUND OVER : Final Score: %d" % current_score)
 
 func _on_round_timer_timeout() -> void:
@@ -114,27 +116,27 @@ func _calculate_new_pot_score(data: CardData) -> void:
 
 	# Pot Score = (Total Cards in Pot + Sum of Black Printed Ranks) × (Sum of Red Printed Ranks)
 	current_pot_score = RulesHelper.pot_scoring(pot_cards_total, black_cards_sum, red_cards_sum)
-	print(current_pot_score)
 
 func resolve_play(data: CardData):
 	_calculate_new_pot_score(data)
 	
 	_move_card_between_arrays(data, player_hand, pot_cards)
 	_draw_cards(player_hand, 1)
-	print("New Card: %s" % player_hand[player_hand.size()-1].name)
+
 	ui_manager.instance_card(player_hand[player_hand.size()-1], ui_manager.CardLocation.PLAYER)
-	
+	ui_manager.update_player_hand_playable(get_top_pot_card_value(), current_ladder_direction)
+
 	ui_manager.update_pot_total(current_pot_score)
 	ui_manager.remove_card(data, ui_manager.CardLocation.PLAYER)
-	ui_manager.instance_card(data, ui_manager.CardLocation.POT)
+	ui_manager.update_pot_texture(data.get_face_texture())
+	# ui_manager.instance_card(data, ui_manager.CardLocation.POT)
 
 func get_top_pot_card_value() -> int:
 	
 	if pot_cards.size() == 0:
 		return 0
 	
-	return pot_cards[0].get_card_value()
-
+	return pot_cards.back().get_card_value()
 
 func _on_card_card_clicked(data: CardData) -> void:
 

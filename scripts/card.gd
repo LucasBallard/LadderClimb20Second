@@ -3,7 +3,7 @@ class_name Card extends Control
 signal card_button_clicked(data: CardData)
 
 @onready var card_texture: TextureRect = %CardTexture
-@onready var card_highlight: Panel = %PlayableHighlight
+@onready var card_highlight: TextureRect = %PlayableHighlight
 @onready var select_button: Button = %SelectButton
 
 @export var data: CardData:
@@ -11,26 +11,27 @@ signal card_button_clicked(data: CardData)
 		data = value
 		_update_visuals()
 
-var isEnabled: bool:
+@export var isPlayable: bool:
 	set(value):
-		isEnabled = value
-		set_button_enabled_state(isEnabled)
+		isPlayable = value
+		toggle_is_playable_highlight(isPlayable)
+		set_button_disabled_state(isPlayable)
 
 func _ready() -> void:
 	_update_visuals()
-	isEnabled = false
+	isPlayable = false
 
 func _update_visuals() -> void:
 	if not is_node_ready() or data == null: return
 
 	card_texture.texture = data.get_face_texture()
 
-func toggle_is_playable_highlight(isPlayable: bool) -> void:
+func toggle_is_playable_highlight(playable: bool) -> void:
 	# If the card is playable we want it to resolve as false for visibility
-	card_highlight.visible = !isPlayable
+	card_highlight.visible = playable
 
 func _on_select_button_pressed() -> void:
 	card_button_clicked.emit(data)
 
-func set_button_enabled_state(state: bool) -> void:
+func set_button_disabled_state(state: bool) -> void:
 	select_button.disabled = !state
