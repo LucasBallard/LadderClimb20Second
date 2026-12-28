@@ -61,7 +61,7 @@ func _set_phase(next_phase: GamePhase) -> void:
 				second_timer.start()
 			ui_manager.set_player_hand_disabled(false)
 		GamePhase.AI_TURN:
-			return
+			ui_manager.set_player_hand_disabled(true)
 		GamePhase.ROUND_END:
 			return
 		_: return
