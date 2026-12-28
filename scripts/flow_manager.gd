@@ -1,7 +1,5 @@
 class_name FlowManager extends Node
 
-signal timer_update(seconds_left: float)
-
 @export var hand_size: int = 4
 
 @onready var ui_manager: UIManager = %UIManager
@@ -27,13 +25,13 @@ func _ready() -> void:
 	shuffle_cards(draw_deck)
 
 	#Populate the Player's hand
-	draw_cards(player_hand, 4)
+	draw_cards(player_hand, hand_size)
 	
 	for card in player_hand:
 		ui_manager.instance_card(card, ui_manager.CardLocation.PLAYER)
 
 	#Populate the AI's hand
-	# draw_cards(ai_hand, 4)
+	# draw_cards(ai_hand, hand_size)
 
 	ui_manager.match_setup(max_timer, current_score, current_pot_total)
 
@@ -68,10 +66,13 @@ func _set_phase(next_phase: GamePhase) -> void:
 
 func _on_round_timer_timeout() -> void:
 	
-	if time_remaining <= 0: print("TIMES UP")
+	if time_remaining <= 0: 
+		print("TIMES UP")
+		_set_phase(GamePhase.ROUND_END)
+		return
 
 	time_remaining -= 1
-	timer_update.emit(time_remaining)
+	ui_manager.update_timer_label(time_remaining)
 	second_timer.start()
 
 func _on_card_card_clicked(data: CardData) -> void:
