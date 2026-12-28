@@ -56,6 +56,9 @@ func shuffle_cards(card_array: Array[CardData]) -> void:
 	card_array.shuffle()
 
 func _draw_cards(hand: Array[CardData], amount: int) -> void:
+	
+	if draw_deck.is_empty(): return
+
 	for index in amount:
 		hand.append(draw_deck.pop_front())
 
