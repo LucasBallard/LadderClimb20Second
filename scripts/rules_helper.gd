@@ -4,6 +4,10 @@ enum LadderDirection {ASCENDING, DESCENDING}
 
 static func legal_play(pot_value: int, played_value: int, ladder_direction: LadderDirection) -> bool:
 
+	# Handle the first play of the pot
+	if pot_value == 0:
+		return true
+
 	if ladder_direction == LadderDirection.ASCENDING:
 		return played_value >= pot_value
 	
