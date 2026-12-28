@@ -16,8 +16,14 @@ var current_phase: GamePhase
 
 var max_timer: int = 20
 var time_remaining: int = 20
+
 var current_score: int = 0
-var current_pot_total: int = 0
+
+var current_pot_score: int = 0
+var pot_cards_total: int = 0
+var black_cards_sum: int = 0
+var red_cards_sum: int = 0
+
 
 var current_ladder_direction: RulesHelper.LadderDirection = RulesHelper.LadderDirection.ASCENDING
 
@@ -27,15 +33,15 @@ func _ready() -> void:
 	shuffle_cards(draw_deck)
 
 	#Populate the Player's hand
-	draw_cards(player_hand, hand_size)
+	_draw_cards(player_hand, hand_size)
 	
 	for card in player_hand:
 		ui_manager.instance_card(card, ui_manager.CardLocation.PLAYER)
 
 	#Populate the AI's hand
-	# draw_cards(ai_hand, hand_size)
+	# _draw_cards(ai_hand, hand_size)
 
-	ui_manager.match_setup(max_timer, current_score, current_pot_total)
+	ui_manager.match_setup(max_timer, current_score, current_pot_score)
 
 	ui_manager.card_clicked.connect(_on_card_card_clicked)
 
@@ -49,7 +55,7 @@ func generate_deck() -> void:
 func shuffle_cards(card_array: Array[CardData]) -> void:
 	card_array.shuffle()
 
-func draw_cards(hand: Array[CardData], amount: int) -> void:
+func _draw_cards(hand: Array[CardData], amount: int) -> void:
 	for index in amount:
 		hand.append(draw_deck.pop_front())
 
@@ -93,15 +99,46 @@ func _move_card_between_arrays(data: CardData, current_array: Array[CardData], d
 
 	destination_array.append(current_card)
 
+func _calculate_new_pot_score(data: CardData) -> void:
+	
+	if data.color == data.CardColor.RED:
+		red_cards_sum += data.rank
+
+	if data.color == data.CardColor.BLACK:
+		black_cards_sum += data.rank
+
+	pot_cards_total += 1
+
+	# Pot Score = (Total Cards in Pot + Sum of Black Printed Ranks) × (Sum of Red Printed Ranks)
+	current_pot_score = RulesHelper.pot_scoring(pot_cards_total, black_cards_sum, red_cards_sum)
+	print(current_pot_score)
+
+func resolve_play(data: CardData):
+	_calculate_new_pot_score(data)
+	
+	_move_card_between_arrays(data, player_hand, pot_cards)
+	_draw_cards(player_hand, 1)
+	print("New Card: %s" % player_hand[player_hand.size()-1].name)
+	ui_manager.instance_card(player_hand[player_hand.size()-1], ui_manager.CardLocation.PLAYER)
+	
+	ui_manager.update_pot_total(current_pot_score)
+	ui_manager.remove_card(data, ui_manager.CardLocation.PLAYER)
+	ui_manager.instance_card(data, ui_manager.CardLocation.POT)
+
+func get_top_pot_card_value() -> int:
+	
+	if pot_cards.size() == 0:
+		return 0
+	
+	return pot_cards[0].get_card_value()
+
+
 func _on_card_card_clicked(data: CardData) -> void:
 
 	if current_phase != GamePhase.PLAYER_TURN:
 		return
 
-	if RulesHelper.legal_play(current_pot_total, data.get_card_value(), current_ladder_direction):
-		_move_card_between_arrays(data, player_hand, pot_cards)
-		ui_manager.instance_card(data, ui_manager.CardLocation.POT)
+	if RulesHelper.legal_play(get_top_pot_card_value(), data.get_card_value(), current_ladder_direction):
+		resolve_play(data)
 
 	print("Card Clicked: %s" % [data.name])
-
-

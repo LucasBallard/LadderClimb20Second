@@ -54,6 +54,7 @@ offset_bottom = 70.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
+alignment = 1
 
 [node name="OpponentHandContainer" type="HBoxContainer" parent="FlowManager/UIManager" unique_id=3446358]
 unique_name_in_owner = true
@@ -65,6 +66,7 @@ offset_top = -70.0
 offset_right = 286.0
 offset_bottom = 120.0
 grow_horizontal = 2
+alignment = 1
 
 [node name="PotContainer" type="CenterContainer" parent="FlowManager/UIManager" unique_id=1140826202]
 unique_name_in_owner = true

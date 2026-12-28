@@ -33,6 +33,14 @@ func instance_card(data: CardData, location: CardLocation) -> void:
 		CardLocation.POT:
 			pot_container.add_child(card_instance)
 
+func remove_card(data: CardData, location: CardLocation) -> void:
+	var target_container: Node = _get_container(location)
+
+	for child in target_container.get_children():
+		if child is Card and child.data == data:
+			child.queue_free()
+			return
+
 func update_pot_total(amount:int) -> void:
 	pot_total_label.text = str(amount)
 
@@ -48,3 +56,10 @@ func _on_card_clicked(data: CardData) -> void:
 func set_player_hand_enabled_state(enabled_state: bool) -> void:
 	for child in player_hand_container.get_children():
 		child.isEnabled = enabled_state
+
+func _get_container(location: CardLocation) -> Node:
+	match location:
+		CardLocation.PLAYER: return player_hand_container
+		CardLocation.OPPONENT: return opponent_hand_container
+		CardLocation.POT: return pot_container
+		_: return null

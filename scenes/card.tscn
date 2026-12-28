@@ -16,7 +16,7 @@ color = Color(0.95016414, 5.77569e-06, 0.58394897, 1)
 thickness = 9
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kg30u"]
-bg_color = Color(0.95424026, 0.41416728, 0, 1)
+bg_color = Color(0.9529412, 0.41568628, 0, 0.4862745)
 
 [node name="Card" type="Control" unique_id=1289392795]
 custom_minimum_size = Vector2(140, 190)
