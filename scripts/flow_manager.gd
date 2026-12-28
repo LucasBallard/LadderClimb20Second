@@ -63,7 +63,9 @@ func _set_phase(next_phase: GamePhase) -> void:
 		GamePhase.AI_TURN:
 			ui_manager.set_player_hand_disabled(true)
 		GamePhase.ROUND_END:
-			return
+			second_timer.stop()
+			ui_manager.set_player_hand_disabled(true)
+			print("ROUND OVER : Final Score: %d" % current_score)
 		_: return
 
 
