@@ -5,14 +5,14 @@ class_name FlowManager extends Node
 @onready var ui_manager: UIManager = %UIManager
 @onready var second_timer: Timer = %SecondTimer
 
-enum GamePhase {CARD_PLAYED, PLAYER_TURN, AI_TURN, ROUND_END}
+enum GamePhase {ROUND_START, PLAYER_TURN, AI_TURN, ROUND_END}
 
 var draw_deck: Array[CardData]
 var player_hand: Array[CardData]
 var ai_hand: Array[CardData]
 var pot_cards: Array[CardData]
 
-var current_phase: GamePhase = GamePhase.PLAYER_TURN
+var current_phase: GamePhase
 
 var max_timer: int = 20
 var time_remaining: int = 20
@@ -37,6 +37,8 @@ func _ready() -> void:
 
 	ui_manager.card_clicked.connect(_on_card_card_clicked)
 
+	_set_phase(GamePhase.PLAYER_TURN)
+
 func generate_deck() -> void:
 	for suit in CardData.CardSuit:
 		for rank in CardData.CardRank:
@@ -53,7 +55,7 @@ func _set_phase(next_phase: GamePhase) -> void:
 	current_phase = next_phase
 
 	match current_phase:
-		GamePhase.CARD_PLAYED:
+		GamePhase.ROUND_START:
 			second_timer.stop()
 			ui_manager.set_player_hand_disabled(true)
 		GamePhase.PLAYER_TURN:
@@ -66,12 +68,11 @@ func _set_phase(next_phase: GamePhase) -> void:
 			second_timer.stop()
 			ui_manager.set_player_hand_disabled(true)
 			print("ROUND OVER : Final Score: %d" % current_score)
-		_: return
 
 
 func _on_round_timer_timeout() -> void:
 	
-	if current_phase == GamePhase.CARD_PLAYED or current_phase == GamePhase.ROUND_END:
+	if current_phase == GamePhase.ROUND_START or current_phase == GamePhase.ROUND_END:
 		return
 
 	time_remaining -= 1
