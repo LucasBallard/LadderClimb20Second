@@ -44,3 +44,7 @@ func update_score_label(amount: int) -> void:
 
 func _on_card_clicked(data: CardData) -> void:
 	card_clicked.emit(data)
+
+func set_player_hand_disabled(isDisabled: bool) -> void:
+	for child in player_hand_container.get_children():
+		child.disabled = isDisabled

@@ -5,7 +5,7 @@ class_name FlowManager extends Node
 @onready var ui_manager: UIManager = %UIManager
 @onready var second_timer: Timer = %SecondTimer
 
-enum GamePhase {REVEAL, PLAYER_TURN, AI_TURN, ROUND_END}
+enum GamePhase {CARD_PLAYED, PLAYER_TURN, AI_TURN, ROUND_END}
 
 var draw_deck: Array[CardData]
 var player_hand: Array[CardData]
@@ -53,8 +53,9 @@ func _set_phase(next_phase: GamePhase) -> void:
 	current_phase = next_phase
 
 	match current_phase:
-		GamePhase.REVEAL:
-			return
+		GamePhase.CARD_PLAYED:
+			second_timer.stop()
+			ui_manager.set_player_hand_disabled(true)
 		GamePhase.PLAYER_TURN:
 			return
 		GamePhase.AI_TURN:
@@ -66,14 +67,22 @@ func _set_phase(next_phase: GamePhase) -> void:
 
 func _on_round_timer_timeout() -> void:
 	
-	if time_remaining <= 0: 
-		print("TIMES UP")
-		_set_phase(GamePhase.ROUND_END)
+	if current_phase == GamePhase.CARD_PLAYED or current_phase == GamePhase.ROUND_END:
 		return
 
 	time_remaining -= 1
 	ui_manager.update_timer_label(time_remaining)
+
+	if time_remaining <= 0: 
+		print("TIMES UP")
+		_set_phase(GamePhase.ROUND_END)
+		return
+	
 	second_timer.start()
 
 func _on_card_card_clicked(data: CardData) -> void:
+
+	if current_phase != GamePhase.PLAYER_TURN:
+		return
+
 	print("Card Clicked: %s" % [data.name])
