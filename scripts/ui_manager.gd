@@ -69,9 +69,10 @@ func update_card_playable(card: Card, pot_card_value: int, ladder_direction: Rul
 
 	card.isPlayable = RulesHelper.legal_play(pot_card_value, card_value, ladder_direction)
 
-func update_player_hand_playable(pot_card_value: int, ladder_direction: RulesHelper.LadderDirection) -> void:
+func update_player_hand_playable(playable_cards: Array[CardData]) -> void:
 	for card in player_hand_container.get_children():
-		update_card_playable(card, pot_card_value, ladder_direction)
+		if card is Card:
+			card.isPlayable = card.data in playable_cards
 
 func disable_player_hand(state: bool) -> void:
 	for card in player_hand_container.get_children():

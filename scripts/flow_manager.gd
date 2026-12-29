@@ -24,7 +24,6 @@ var pot_cards_total: int = 0
 var black_cards_sum: int = 0
 var red_cards_sum: int = 0
 
-
 var current_ladder_direction: RulesHelper.LadderDirection = RulesHelper.LadderDirection.ASCENDING
 
 func _ready() -> void:
@@ -37,8 +36,6 @@ func _ready() -> void:
 	
 	for card in player_hand:
 		ui_manager.instance_card(card, ui_manager.CardLocation.PLAYER)
-	
-	ui_manager.update_player_hand_playable(get_top_pot_card_value(), current_ladder_direction)
 
 	#Populate the AI's hand
 	# _draw_cards(ai_hand, hand_size)
@@ -74,7 +71,12 @@ func _set_phase(next_phase: GamePhase) -> void:
 		GamePhase.PLAYER_TURN:
 			# if second_timer.is_stopped() and time_remaining > 0:
 				# second_timer.start()
-			ui_manager.update_player_hand_playable(get_top_pot_card_value(), current_ladder_direction)
+			var playable: Array[CardData] = turn_start_playable_check(player_hand)
+
+			if playable.is_empty():
+				print("FORCED PASS")
+
+			ui_manager.update_player_hand_playable(playable)
 		GamePhase.AI_TURN:
 			ui_manager.disable_player_hand(true)
 		GamePhase.ROUND_END:
@@ -124,12 +126,10 @@ func resolve_play(data: CardData):
 	_draw_cards(player_hand, 1)
 
 	ui_manager.instance_card(player_hand[player_hand.size()-1], ui_manager.CardLocation.PLAYER)
-	ui_manager.update_player_hand_playable(get_top_pot_card_value(), current_ladder_direction)
 
 	ui_manager.update_pot_total(current_pot_score)
 	ui_manager.remove_card(data, ui_manager.CardLocation.PLAYER)
 	ui_manager.update_pot_texture(data.get_face_texture())
-	# ui_manager.instance_card(data, ui_manager.CardLocation.POT)
 
 func get_top_pot_card_value() -> int:
 	
@@ -137,6 +137,10 @@ func get_top_pot_card_value() -> int:
 		return 0
 	
 	return pot_cards.back().get_card_value()
+
+
+func turn_start_playable_check(hand: Array[CardData]) -> Array[CardData]:
+	return RulesHelper.get_playable_cards(hand, get_top_pot_card_value(), current_ladder_direction)
 
 func _on_card_card_clicked(data: CardData) -> void:
 

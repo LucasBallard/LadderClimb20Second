@@ -15,3 +15,12 @@ static func pot_scoring(total_cards: int, black_cards_sum: int, red_cards_sum: i
 static func pot_cap_check(pot_total: int, pot_cap_value: int) -> bool:
 	
 	return pot_total >= pot_cap_value
+
+static func get_playable_cards(hand: Array[CardData], pot_card_value: int, ladder_direction: LadderDirection) -> Array[CardData]:
+	var playable: Array[CardData] = []
+
+	for card_data in hand:
+		if legal_play(pot_card_value, card_data.get_card_value(), ladder_direction):
+			playable.append(card_data)
+	
+	return playable
