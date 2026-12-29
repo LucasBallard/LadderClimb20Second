@@ -32,10 +32,8 @@ func _ready() -> void:
 	shuffle_cards(draw_deck)
 
 	#Populate the Player's hand
-	_draw_cards(player_hand, hand_size)
-	
-	for card in player_hand:
-		ui_manager.instance_card(card, ui_manager.CardLocation.PLAYER)
+	for i in range(4):
+		_draw_card(player_hand, ui_manager.CardLocation.PLAYER)
 
 	#Populate the AI's hand
 	# _draw_cards(ai_hand, hand_size)
@@ -53,12 +51,14 @@ func generate_deck() -> void:
 func shuffle_cards(card_array: Array[CardData]) -> void:
 	card_array.shuffle()
 
-func _draw_cards(hand: Array[CardData], amount: int) -> void:
+func _draw_card(hand: Array[CardData], location: UIManager.CardLocation) -> void:
 	
 	if draw_deck.is_empty(): return
 
-	for index in amount:
-		hand.append(draw_deck.pop_front())
+	var drawn_card: CardData = draw_deck.pop_front()
+	hand.append(drawn_card)
+	ui_manager.instance_card(drawn_card, location)
+	
 
 func _set_phase(next_phase: GamePhase) -> void:
 	current_phase = next_phase
@@ -139,17 +139,17 @@ func _reset_pot() -> void:
 	red_cards_sum = 0
 	ui_manager.pot_rest_ui_update(current_pot_score)
 
-func resolve_play(data: CardData):
+func resolve_play(data: CardData, hand: Array[CardData], location: UIManager.CardLocation):
 	_calculate_new_pot_score(data)
 	
 	_move_card_between_arrays(data, player_hand, pot_cards)
-	_draw_cards(player_hand, 1)
+	ui_manager.remove_card(data, location)
 
-	ui_manager.instance_card(player_hand[player_hand.size()-1], ui_manager.CardLocation.PLAYER)
+	_draw_card(hand, location)
 
 	ui_manager.update_pot_total(current_pot_score)
-	ui_manager.remove_card(data, ui_manager.CardLocation.PLAYER)
 	ui_manager.update_pot_texture(data.get_face_texture())
+
 	_set_phase(GamePhase.PLAYER_TURN)
 
 func get_top_pot_card_value() -> int:
@@ -168,7 +168,7 @@ func _on_card_card_clicked(data: CardData) -> void:
 		return
 
 	if RulesHelper.legal_play(get_top_pot_card_value(), data.get_card_value(), current_ladder_direction):
-		resolve_play(data)
+		resolve_play(data, player_hand, ui_manager.CardLocation.PLAYER)
 
 	print("Card Clicked: %s" % [data.name])
 
