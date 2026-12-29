@@ -35,7 +35,7 @@ func _ready() -> void:
 	shuffle_cards(draw_deck)
 
 	#Populate the Player's hand
-	for i in range(4):
+	for i in range(hand_size):
 		_draw_card(player_hand, ui_manager.CardLocation.PLAYER)
 
 	#Populate the AI's hand
@@ -145,7 +145,7 @@ func _reset_pot() -> void:
 func resolve_play(data: CardData, hand: Array[CardData], location: UIManager.CardLocation):
 	_calculate_new_pot_score(data)
 	
-	_move_card_between_arrays(data, player_hand, pot_cards)
+	_move_card_between_arrays(data, hand, pot_cards)
 	ui_manager.remove_card(data, location)
 
 	_draw_card(hand, location)
