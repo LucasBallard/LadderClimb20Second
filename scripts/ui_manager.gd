@@ -76,4 +76,4 @@ func update_player_hand_playable(playable_cards: Array[CardData]) -> void:
 
 func disable_player_hand(state: bool) -> void:
 	for card in player_hand_container.get_children():
-		card.isPlayable = state
+		card.isPlayable = !state
