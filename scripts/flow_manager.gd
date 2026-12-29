@@ -7,22 +7,25 @@ class_name FlowManager extends Node
 
 enum GamePhase {ROUND_START, PLAYER_TURN, AI_TURN, ROUND_END}
 
+#region CardData Arrays
 var draw_deck: Array[CardData]
 var player_hand: Array[CardData]
 var ai_hand: Array[CardData]
 var pot_cards: Array[CardData]
+#endregion
 
 var current_phase: GamePhase
 
 var max_timer: int = 20
 var time_remaining: int = 20
 
+#region Scoring Variables
 var current_score: int = 0
-
 var current_pot_score: int = 0
 var pot_cards_total: int = 0
 var black_cards_sum: int = 0
 var red_cards_sum: int = 0
+#endregion
 
 var current_ladder_direction: RulesHelper.LadderDirection = RulesHelper.LadderDirection.ASCENDING
 
@@ -120,10 +123,10 @@ func _move_card_between_arrays(data: CardData, current_array: Array[CardData], d
 
 func _calculate_new_pot_score(data: CardData) -> void:
 	
-	if data.color == data.CardColor.RED:
+	if data.get_card_color() == data.CardColor.RED:
 		red_cards_sum += data.rank
 
-	if data.color == data.CardColor.BLACK:
+	if data.get_card_color() == data.CardColor.BLACK:
 		black_cards_sum += data.rank
 
 	pot_cards_total += 1
@@ -137,7 +140,7 @@ func _reset_pot() -> void:
 	pot_cards_total = 0
 	black_cards_sum = 0
 	red_cards_sum = 0
-	ui_manager.pot_rest_ui_update(current_pot_score)
+	ui_manager.pot_reset_ui_update(current_pot_score)
 
 func resolve_play(data: CardData, hand: Array[CardData], location: UIManager.CardLocation):
 	_calculate_new_pot_score(data)

@@ -1,44 +1,34 @@
 class_name UIManager extends Node
 
+#region Signals
 signal start_round_button_pressed()
 signal card_clicked(data: CardData)
+#endregion
 
+#region Preloads
 var card_scene = preload("uid://cn01iaqipdsxj")
 var pot_default_texture = preload("uid://dh4gy2wle48wc")
+#endregion
+
+#region Containers
+@onready var player_hand_container: Container = %PlayerHandContainer
+@onready var opponent_hand_container: Container = %OpponentHandContainer
+@onready var pot_container: Container = %PotContainer
+#endregion
+
+#region Labels
+@onready var timer_label: Label = %TimerLabel
+@onready var score_label: Label = %ScoreLabel
+@onready var pot_total_label: Label = %PotTotalLabel
+@onready var modifier_title_label: Label = %ModifierTitleLabel
+@onready var modifier_description_label: Label = %ModifierDescriptionLabel
+#endregion
 
 enum CardLocation {PLAYER, OPPONENT, POT}
 
-var player_hand_container: Container
-var opponent_hand_container: Container
-var pot_container: Container
+@onready var pot_texture: TextureRect = %PotTextureRect
 
-var timer_label: Label
-var score_label: Label
-var pot_total_label: Label
-var modifier_title_label: Label
-var modifier_description_label: Label
-
-var pot_texture: TextureRect
-
-var round_modifier_panel: Panel
-
-func _ready() -> void:
-	set_all_ui_element_variables()
-
-func set_all_ui_element_variables() -> void:
-	player_hand_container = %PlayerHandContainer
-	opponent_hand_container = %OpponentHandContainer
-	pot_container = %PotContainer
-
-	timer_label = %TimerLabel
-	score_label = %ScoreLabel
-	pot_total_label = %PotTotalLabel
-	modifier_title_label = %ModifierTitleLabel
-	modifier_description_label = %ModifierDescriptionLabel
-
-	pot_texture = %PotTextureRect
-
-	round_modifier_panel = %RoundModifierPanel
+@onready var round_modifier_panel: Panel = %RoundModifierPanel
 
 func _on_card_clicked(data: CardData) -> void:
 	card_clicked.emit(data)
@@ -83,7 +73,7 @@ func update_score_label(amount: int) -> void:
 func update_pot_texture(new_texture: Texture2D) -> void:
 	pot_texture.texture = new_texture
 
-func pot_rest_ui_update(pot_total: int) -> void:
+func pot_reset_ui_update(pot_total: int) -> void:
 	update_pot_total(pot_total)
 	update_pot_texture(pot_default_texture)
 
@@ -101,7 +91,8 @@ func update_player_hand_playable(playable_cards: Array[CardData]) -> void:
 
 func disable_player_hand(state: bool) -> void:
 	for card in player_hand_container.get_children():
-		card.isPlayable = !state
+		if card is Card:
+			card.isPlayable = !state
 
 func _on_start_round_button_pressed() -> void:
 	round_modifier_panel.visible = false

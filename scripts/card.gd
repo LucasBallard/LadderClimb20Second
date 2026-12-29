@@ -27,7 +27,6 @@ func _update_visuals() -> void:
 	card_texture.texture = data.get_face_texture()
 
 func toggle_is_playable_highlight(playable: bool) -> void:
-	# If the card is playable we want it to resolve as false for visibility
 	card_highlight.visible = playable
 
 func _on_select_button_pressed() -> void:
