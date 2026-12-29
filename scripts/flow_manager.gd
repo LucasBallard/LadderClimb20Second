@@ -40,11 +40,10 @@ func _ready() -> void:
 	#Populate the AI's hand
 	# _draw_cards(ai_hand, hand_size)
 
-	ui_manager.match_setup(max_timer, current_score, current_pot_score)
-
 	ui_manager.card_clicked.connect(_on_card_card_clicked)
+	ui_manager.start_round_button_pressed.connect(_on_start_round_button_pressed)
 
-	_set_phase(GamePhase.PLAYER_TURN)
+	_set_phase(GamePhase.ROUND_START)
 
 func generate_deck() -> void:
 	for suit in CardData.CardSuit:
@@ -67,10 +66,11 @@ func _set_phase(next_phase: GamePhase) -> void:
 	match current_phase:
 		GamePhase.ROUND_START:
 			second_timer.stop()
+			ui_manager.match_setup(max_timer, current_score, current_pot_score)
 			ui_manager.disable_player_hand(true)
 		GamePhase.PLAYER_TURN:
-			# if second_timer.is_stopped() and time_remaining > 0:
-				# second_timer.start()
+			if second_timer.is_stopped() and time_remaining > 0:
+				second_timer.start()
 			var playable: Array[CardData] = turn_start_playable_check(player_hand)
 
 			if playable.is_empty():
@@ -170,3 +170,6 @@ func _on_card_card_clicked(data: CardData) -> void:
 		resolve_play(data)
 
 	print("Card Clicked: %s" % [data.name])
+
+func _on_start_round_button_pressed() -> void:
+	_set_phase(GamePhase.PLAYER_TURN)

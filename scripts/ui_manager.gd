@@ -1,5 +1,6 @@
 class_name UIManager extends Node
 
+signal start_round_button_pressed()
 signal card_clicked(data: CardData)
 
 var card_scene = preload("uid://cn01iaqipdsxj")
@@ -7,13 +8,37 @@ var pot_default_texture = preload("uid://dh4gy2wle48wc")
 
 enum CardLocation {PLAYER, OPPONENT, POT}
 
-@onready var player_hand_container = %PlayerHandContainer
-@onready var opponent_hand_container = %OpponentHandContainer
-@onready var pot_container = %PotContainer
-@onready var timer_label = %TimerLabel
-@onready var score_label = %ScoreLabel
-@onready var pot_total_label = %PotTotalLabel
-@onready var pot_texture = %PotTextureRect
+var player_hand_container: Container
+var opponent_hand_container: Container
+var pot_container: Container
+
+var timer_label: Label
+var score_label: Label
+var pot_total_label: Label
+var modifier_title_label: Label
+var modifier_description_label: Label
+
+var pot_texture: TextureRect
+
+var round_modifier_panel: Panel
+
+func _ready() -> void:
+	set_all_ui_element_variables()
+
+func set_all_ui_element_variables() -> void:
+	player_hand_container = %PlayerHandContainer
+	opponent_hand_container = %OpponentHandContainer
+	pot_container = %PotContainer
+
+	timer_label = %TimerLabel
+	score_label = %ScoreLabel
+	pot_total_label = %PotTotalLabel
+	modifier_title_label = %ModifierTitleLabel
+	modifier_description_label = %ModifierDescriptionLabel
+
+	pot_texture = %PotTextureRect
+
+	round_modifier_panel = %RoundModifierPanel
 
 func _on_card_clicked(data: CardData) -> void:
 	card_clicked.emit(data)
@@ -22,6 +47,7 @@ func match_setup(timer_amount: int, score_amount: int, pot_amount: int) -> void:
 	update_timer_label(timer_amount)
 	update_score_label(score_amount)
 	update_pot_total(pot_amount)
+	round_modifier_panel.visible = true
 
 func instance_card(data: CardData, location: CardLocation) -> void:
 	var card_instance = card_scene.instantiate()
@@ -76,3 +102,7 @@ func update_player_hand_playable(playable_cards: Array[CardData]) -> void:
 func disable_player_hand(state: bool) -> void:
 	for card in player_hand_container.get_children():
 		card.isPlayable = !state
+
+func _on_start_round_button_pressed() -> void:
+	round_modifier_panel.visible = false
+	start_round_button_pressed.emit()
