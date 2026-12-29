@@ -81,7 +81,7 @@ func _set_phase(next_phase: GamePhase) -> void:
 			ui_manager.disable_player_hand(true)
 		GamePhase.ROUND_END:
 			second_timer.stop()
-			ui_manager.disable_player_hand(false)
+			ui_manager.disable_player_hand(true)
 			print("ROUND OVER : Final Score: %d" % current_score)
 
 func _on_round_timer_timeout() -> void:
@@ -130,6 +130,7 @@ func resolve_play(data: CardData):
 	ui_manager.update_pot_total(current_pot_score)
 	ui_manager.remove_card(data, ui_manager.CardLocation.PLAYER)
 	ui_manager.update_pot_texture(data.get_face_texture())
+	_set_phase(GamePhase.PLAYER_TURN)
 
 func get_top_pot_card_value() -> int:
 	

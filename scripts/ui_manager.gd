@@ -63,12 +63,6 @@ func _get_container(location: CardLocation) -> Node:
 		CardLocation.POT: return pot_container
 		_: return null
 
-func update_card_playable(card: Card, pot_card_value: int, ladder_direction: RulesHelper.LadderDirection) -> void:
-	
-	var card_value = card.data.get_card_value()
-
-	card.isPlayable = RulesHelper.legal_play(pot_card_value, card_value, ladder_direction)
-
 func update_player_hand_playable(playable_cards: Array[CardData]) -> void:
 	for card in player_hand_container.get_children():
 		if card is Card:
