@@ -3,6 +3,7 @@ class_name UIManager extends Node
 signal card_clicked(data: CardData)
 
 var card_scene = preload("uid://cn01iaqipdsxj")
+var pot_default_texture = preload("uid://dh4gy2wle48wc")
 
 enum CardLocation {PLAYER, OPPONENT, POT}
 
@@ -13,6 +14,9 @@ enum CardLocation {PLAYER, OPPONENT, POT}
 @onready var score_label = %ScoreLabel
 @onready var pot_total_label = %PotTotalLabel
 @onready var pot_texture = %PotTextureRect
+
+func _on_card_clicked(data: CardData) -> void:
+	card_clicked.emit(data)
 
 func match_setup(timer_amount: int, score_amount: int, pot_amount: int) -> void:
 	update_timer_label(timer_amount)
@@ -53,8 +57,9 @@ func update_score_label(amount: int) -> void:
 func update_pot_texture(new_texture: Texture2D) -> void:
 	pot_texture.texture = new_texture
 
-func _on_card_clicked(data: CardData) -> void:
-	card_clicked.emit(data)
+func pot_rest_ui_update(pot_total: int) -> void:
+	update_pot_total(pot_total)
+	update_pot_texture(pot_default_texture)
 
 func _get_container(location: CardLocation) -> Node:
 	match location:

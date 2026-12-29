@@ -75,10 +75,21 @@ func _set_phase(next_phase: GamePhase) -> void:
 
 			if playable.is_empty():
 				print("FORCED PASS")
+				_reset_pot()
+				_set_phase(GamePhase.AI_TURN)
+				return
 
 			ui_manager.update_player_hand_playable(playable)
 		GamePhase.AI_TURN:
 			ui_manager.disable_player_hand(true)
+
+			var playable: Array[CardData] = turn_start_playable_check(ai_hand)
+
+			if playable.is_empty():
+				print("FORCED PASS")
+				_reset_pot()
+				_set_phase(GamePhase.PLAYER_TURN)
+				return
 		GamePhase.ROUND_END:
 			second_timer.stop()
 			ui_manager.disable_player_hand(true)
@@ -119,6 +130,14 @@ func _calculate_new_pot_score(data: CardData) -> void:
 	# Pot Score = (Total Cards in Pot + Sum of Black Printed Ranks) × (Sum of Red Printed Ranks)
 	current_pot_score = RulesHelper.pot_scoring(pot_cards_total, black_cards_sum, red_cards_sum)
 
+func _reset_pot() -> void:
+	pot_cards.clear()
+	current_pot_score = 0
+	pot_cards_total = 0
+	black_cards_sum = 0
+	red_cards_sum = 0
+	ui_manager.pot_rest_ui_update(current_pot_score)
+
 func resolve_play(data: CardData):
 	_calculate_new_pot_score(data)
 	
@@ -138,7 +157,6 @@ func get_top_pot_card_value() -> int:
 		return 0
 	
 	return pot_cards.back().get_card_value()
-
 
 func turn_start_playable_check(hand: Array[CardData]) -> Array[CardData]:
 	return RulesHelper.get_playable_cards(hand, get_top_pot_card_value(), current_ladder_direction)
