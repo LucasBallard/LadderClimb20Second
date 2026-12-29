@@ -93,6 +93,8 @@ func _set_phase(next_phase: GamePhase) -> void:
 		GamePhase.ROUND_END:
 			second_timer.stop()
 			ui_manager.disable_player_hand(true)
+			print("TIMES UP")
+			_reset_pot()
 			print("ROUND OVER : Final Score: %d" % current_score)
 
 func _on_round_timer_timeout() -> void:
@@ -104,7 +106,6 @@ func _on_round_timer_timeout() -> void:
 	ui_manager.update_timer_label(time_remaining)
 
 	if time_remaining <= 0: 
-		print("TIMES UP")
 		_set_phase(GamePhase.ROUND_END)
 		return
 	
