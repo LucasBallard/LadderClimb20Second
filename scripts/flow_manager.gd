@@ -1,5 +1,6 @@
 class_name FlowManager extends Node
 
+@export var testing: bool = false
 @export var hand_size: int = 4
 
 @onready var ui_manager: UIManager = %UIManager
@@ -39,10 +40,12 @@ func _ready() -> void:
 		_draw_card(player_hand, ui_manager.CardLocation.PLAYER)
 
 	#Populate the AI's hand
-	# _draw_cards(ai_hand, hand_size)
+	for i in range(hand_size):
+		_draw_card(ai_hand, ui_manager.CardLocation.OPPONENT)
 
 	ui_manager.card_clicked.connect(_on_card_card_clicked)
 	ui_manager.start_round_button_pressed.connect(_on_start_round_button_pressed)
+	ui_manager.card_play_tween_anim_finished.connect(_on_card_play_tween_anim_finished)
 
 	_set_phase(GamePhase.ROUND_START)
 
@@ -62,7 +65,6 @@ func _draw_card(hand: Array[CardData], location: UIManager.CardLocation) -> void
 	hand.append(drawn_card)
 	ui_manager.instance_card(drawn_card, location)
 	
-
 func _set_phase(next_phase: GamePhase) -> void:
 	current_phase = next_phase
 
@@ -72,12 +74,15 @@ func _set_phase(next_phase: GamePhase) -> void:
 			ui_manager.match_setup(max_timer, current_score, current_pot_score)
 			ui_manager.disable_player_hand(true)
 		GamePhase.PLAYER_TURN:
-			if second_timer.is_stopped() and time_remaining > 0:
+			ui_manager.disable_player_hand(false)
+			
+			if second_timer.is_stopped() and time_remaining > 0 and !testing:
 				second_timer.start()
+			
 			var playable: Array[CardData] = turn_start_playable_check(player_hand)
 
 			if playable.is_empty():
-				print("FORCED PASS")
+				print("PLAYER FORCED PASS")
 				_reset_pot()
 				_set_phase(GamePhase.AI_TURN)
 				return
@@ -87,18 +92,22 @@ func _set_phase(next_phase: GamePhase) -> void:
 			ui_manager.disable_player_hand(true)
 
 			var playable: Array[CardData] = turn_start_playable_check(ai_hand)
+			print("AI TURN CHECK | top=%d | dir=%s | pot_size=%d" % [get_top_pot_card_value(), current_ladder_direction, pot_cards.size()])
 
 			if playable.is_empty():
-				print("FORCED PASS")
+				print("AI FORCED PASS")
 				_reset_pot()
 				_set_phase(GamePhase.PLAYER_TURN)
 				return
+			
+			var chosen_card: CardData = RulesHelper.ai_pick_card_to_play(playable)
+			ui_manager.card_play_tween_anim(chosen_card, ui_manager.CardLocation.OPPONENT)
+
 		GamePhase.ROUND_END:
 			second_timer.stop()
 			ui_manager.disable_player_hand(true)
 			print("TIMES UP")
 			_reset_pot()
-			print("ROUND OVER : Final Score: %d" % current_score)
 
 func _on_round_timer_timeout() -> void:
 	
@@ -135,6 +144,7 @@ func _calculate_new_pot_score(data: CardData) -> void:
 	current_pot_score = RulesHelper.pot_scoring(pot_cards_total, black_cards_sum, red_cards_sum)
 
 func _reset_pot() -> void:
+	print("--- POT RESET ---")
 	pot_cards.clear()
 	current_pot_score = 0
 	pot_cards_total = 0
@@ -143,17 +153,20 @@ func _reset_pot() -> void:
 	ui_manager.pot_reset_ui_update(current_pot_score)
 
 func resolve_play(data: CardData, hand: Array[CardData], location: UIManager.CardLocation):
+	
 	_calculate_new_pot_score(data)
 	
 	_move_card_between_arrays(data, hand, pot_cards)
-	ui_manager.remove_card(data, location)
-
+	
 	_draw_card(hand, location)
 
 	ui_manager.update_pot_total(current_pot_score)
 	ui_manager.update_pot_texture(data.get_face_texture())
 
-	_set_phase(GamePhase.PLAYER_TURN)
+	if current_phase == GamePhase.PLAYER_TURN: 
+		_set_phase(GamePhase.AI_TURN)
+	elif current_phase == GamePhase.AI_TURN:
+		_set_phase(GamePhase.PLAYER_TURN)
 
 func get_top_pot_card_value() -> int:
 	
@@ -171,9 +184,16 @@ func _on_card_card_clicked(data: CardData) -> void:
 		return
 
 	if RulesHelper.legal_play(get_top_pot_card_value(), data.get_card_value(), current_ladder_direction):
-		resolve_play(data, player_hand, ui_manager.CardLocation.PLAYER)
-
-	print("Card Clicked: %s" % [data.name])
+		print("PLAYER PLAYED: %s" % data.name)
+		ui_manager.disable_player_hand(true)
+		ui_manager.card_play_tween_anim(data, ui_manager.CardLocation.PLAYER)
+		
 
 func _on_start_round_button_pressed() -> void:
 	_set_phase(GamePhase.PLAYER_TURN)
+
+func _on_card_play_tween_anim_finished(data: CardData, location: UIManager.CardLocation) -> void:
+
+	var hand: Array[CardData] = player_hand if location == ui_manager.CardLocation.PLAYER else ai_hand
+
+	resolve_play(data, hand, location)

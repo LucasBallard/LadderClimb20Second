@@ -45,10 +45,12 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_bmwgd")
 
 [node name="FlowManager" type="Node" parent="." unique_id=1035726655]
 script = ExtResource("1_lnu2h")
+testing = true
 
 [node name="UIManager" type="Node" parent="FlowManager" unique_id=729961808]
 unique_name_in_owner = true
 script = ExtResource("2_lbhrr")
+tween_duration = 0.4
 
 [node name="PlayerHandBG" type="NinePatchRect" parent="FlowManager/UIManager" unique_id=576062110]
 modulate = Color(0.641934, 0.641934, 0.641934, 0.26666668)

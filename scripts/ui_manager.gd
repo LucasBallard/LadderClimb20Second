@@ -3,6 +3,7 @@ class_name UIManager extends Node
 #region Signals
 signal start_round_button_pressed()
 signal card_clicked(data: CardData)
+signal card_play_tween_anim_finished(data: CardData, location: CardLocation)
 #endregion
 
 #region Preloads
@@ -29,6 +30,8 @@ enum CardLocation {PLAYER, OPPONENT, POT}
 @onready var pot_texture: TextureRect = %PotTextureRect
 
 @onready var round_modifier_panel: Panel = %RoundModifierPanel
+
+@export var tween_duration: float = 0.5
 
 func _on_card_clicked(data: CardData) -> void:
 	card_clicked.emit(data)
@@ -97,3 +100,28 @@ func disable_player_hand(state: bool) -> void:
 func _on_start_round_button_pressed() -> void:
 	round_modifier_panel.visible = false
 	start_round_button_pressed.emit()
+
+func get_card_visual(card_data: CardData, location: CardLocation) -> Card:
+	var target_container: Node = _get_container(location)
+
+	for child in target_container.get_children():
+		if child is Card and child.data == card_data:
+			return child
+		
+	return null
+
+func card_play_tween_anim(card_data: CardData, location: CardLocation) -> void:
+	var card_visual: Card = get_card_visual(card_data, location)
+
+	if card_visual == null:
+		card_play_tween_anim_finished.emit(card_data, location)
+
+	card_visual.reparent(self)
+
+	var target_position: Vector2 = pot_texture.global_position
+	var tween := create_tween()
+	tween.tween_property(card_visual, "global_position", target_position, tween_duration)
+	tween.finished.connect(func() -> void:
+		card_visual.queue_free()
+		card_play_tween_anim_finished.emit(card_data, location)
+	)

@@ -22,5 +22,16 @@ static func get_playable_cards(hand: Array[CardData], pot_card_value: int, ladde
 	for card_data in hand:
 		if legal_play(pot_card_value, card_data.get_card_value(), ladder_direction):
 			playable.append(card_data)
-	
 	return playable
+
+static func ai_pick_card_to_play(playable_cards: Array[CardData]) -> CardData:
+	
+	print("AI PLAYABLE:")
+	
+	for card in playable_cards:
+		print(card.name)
+
+	var picked_card = playable_cards.pick_random()
+	print("AI PLAYED CARD: %s" % picked_card.name)
+
+	return picked_card
