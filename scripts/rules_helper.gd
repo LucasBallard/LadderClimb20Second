@@ -9,9 +9,6 @@ static func legal_play(pot_card_value: int, played_value: int, ladder_direction:
 	
 	return played_value <= pot_card_value
 
-static func pot_scoring(total_cards: int, black_cards_sum: int, red_cards_sum: int) -> int:
-	return (total_cards + black_cards_sum) * maxi(red_cards_sum, 1)
-
 static func score_pot(cards: Array[CardData]) -> int:
 	var total_cards: int = cards.size()
 	var black_sum: int = 0

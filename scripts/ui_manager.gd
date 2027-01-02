@@ -56,14 +56,6 @@ func instance_card(data: CardData, location: CardLocation) -> void:
 		CardLocation.POT:
 			pot_container.add_child(card_instance)
 
-func remove_card(data: CardData, location: CardLocation) -> void:
-	var target_container: Node = _get_container(location)
-
-	for child in target_container.get_children():
-		if child is Card and child.data == data:
-			child.queue_free()
-			return
-
 func update_pot_total(amount:int) -> void:
 	pot_total_label.text = str(amount)
 
@@ -115,6 +107,7 @@ func card_play_tween_anim(card_data: CardData, location: CardLocation) -> void:
 
 	if card_visual == null:
 		card_play_tween_anim_finished.emit(card_data, location)
+		return
 
 	card_visual.reparent(self)
 
