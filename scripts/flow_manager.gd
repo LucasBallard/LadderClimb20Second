@@ -72,6 +72,11 @@ func _draw_card(hand: Array[CardData], location: UIManager.CardLocation) -> void
 	ui_manager.instance_card(drawn_card, location)
 	
 func _set_phase(next_phase: GamePhase) -> void:
+	
+	if (next_phase == GamePhase.PLAYER_TURN or next_phase == GamePhase.AI_TURN) and player_hand.is_empty() and ai_hand.is_empty():
+		_set_phase(GamePhase.ROUND_END)
+		return
+	
 	current_phase = next_phase
 
 	match current_phase:
@@ -113,7 +118,7 @@ func _set_phase(next_phase: GamePhase) -> void:
 			second_timer.stop()
 			ui_manager.disable_player_hand(true)
 			print("TIMES UP")
-			_reset_pot()
+			_reset_pot("Round End")
 
 func _on_round_timer_timeout() -> void:
 	
@@ -149,8 +154,8 @@ func _calculate_new_pot_score(data: CardData) -> void:
 	# Pot Score = (Total Cards in Pot + Sum of Black Printed Ranks) × (Sum of Red Printed Ranks)
 	current_pot_score = RulesHelper.pot_scoring(pot_cards_total, black_cards_sum, red_cards_sum)
 
-func _reset_pot() -> void:
-	print("--- POT RESET ---")
+func _reset_pot(cause: String) -> void:
+	print("--- POT RESET | REASON: %s ---" % cause)
 	pot_cards.clear()
 	current_pot_score = 0
 	pot_cards_total = 0
@@ -172,7 +177,7 @@ func resolve_play(data: CardData, hand: Array[CardData], location: UIManager.Car
 	if current_phase == GamePhase.PLAYER_TURN:
 		if current_pot_score >= pot_cap:
 			player_score += current_pot_score
-			_reset_pot()
+			_reset_pot("POT CAP")
 		print("PLAYER HAND:")
 		for card_data in hand:
 			print(card_data.name)
@@ -181,7 +186,7 @@ func resolve_play(data: CardData, hand: Array[CardData], location: UIManager.Car
 	elif current_phase == GamePhase.AI_TURN:
 		if current_pot_score >= pot_cap:
 			opponent_score += current_pot_score
-			_reset_pot()
+			_reset_pot("POT CAP")
 		print("AI HAND")
 		for card_data in hand:
 			print(card_data.name)
@@ -190,11 +195,13 @@ func resolve_play(data: CardData, hand: Array[CardData], location: UIManager.Car
 func pass_play_resolution(phase: GamePhase) -> void:
 	if phase == GamePhase.PLAYER_TURN:
 		opponent_score += current_pot_score
+		_reset_pot("PLAYER FORCED PASS")
 	elif phase == GamePhase.AI_TURN:
 		player_score += current_pot_score
 		ui_manager.update_score_label(player_score)
+		_reset_pot("AI FORCED PASS")
 
-	_reset_pot()
+	
 
 func get_top_pot_card_value() -> int:
 	
