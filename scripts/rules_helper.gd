@@ -26,8 +26,6 @@ static func get_playable_cards(hand: Array[CardData], pot_card_value: int, ladde
 
 static func ai_pick_card_to_play(playable_cards: Array[CardData]) -> CardData:
 	
-	print("AI PLAYABLE:")
-	
 	for card in playable_cards:
 		print(card.name)
 

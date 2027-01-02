@@ -2,6 +2,7 @@ class_name FlowManager extends Node
 
 @export var testing: bool = false
 @export var hand_size: int = 4
+@export var pot_cap: int = 200
 
 @onready var ui_manager: UIManager = %UIManager
 @onready var second_timer: Timer = %SecondTimer
@@ -21,7 +22,8 @@ var max_timer: int = 20
 var time_remaining: int = 20
 
 #region Scoring Variables
-var current_score: int = 0
+var player_score: int = 0
+var opponent_score: int = 0
 var current_pot_score: int = 0
 var pot_cards_total: int = 0
 var black_cards_sum: int = 0
@@ -35,13 +37,17 @@ func _ready() -> void:
 	generate_deck()
 	shuffle_cards(draw_deck)
 
+	print("PLAYER STARTING HAND")
 	#Populate the Player's hand
 	for i in range(hand_size):
 		_draw_card(player_hand, ui_manager.CardLocation.PLAYER)
+		print(player_hand[i].name)
 
+	print("AI STARTING HAND")
 	#Populate the AI's hand
 	for i in range(hand_size):
 		_draw_card(ai_hand, ui_manager.CardLocation.OPPONENT)
+		print(ai_hand[i].name)
 
 	ui_manager.card_clicked.connect(_on_card_card_clicked)
 	ui_manager.start_round_button_pressed.connect(_on_start_round_button_pressed)
@@ -71,7 +77,7 @@ func _set_phase(next_phase: GamePhase) -> void:
 	match current_phase:
 		GamePhase.ROUND_START:
 			second_timer.stop()
-			ui_manager.match_setup(max_timer, current_score, current_pot_score)
+			ui_manager.match_setup(max_timer, player_score, current_pot_score)
 			ui_manager.disable_player_hand(true)
 		GamePhase.PLAYER_TURN:
 			ui_manager.disable_player_hand(false)
@@ -83,7 +89,7 @@ func _set_phase(next_phase: GamePhase) -> void:
 
 			if playable.is_empty():
 				print("PLAYER FORCED PASS")
-				_reset_pot()
+				pass_play_resolution(current_phase)
 				_set_phase(GamePhase.AI_TURN)
 				return
 
@@ -96,7 +102,7 @@ func _set_phase(next_phase: GamePhase) -> void:
 
 			if playable.is_empty():
 				print("AI FORCED PASS")
-				_reset_pot()
+				pass_play_resolution(current_phase)
 				_set_phase(GamePhase.PLAYER_TURN)
 				return
 			
@@ -154,19 +160,41 @@ func _reset_pot() -> void:
 
 func resolve_play(data: CardData, hand: Array[CardData], location: UIManager.CardLocation):
 	
-	_calculate_new_pot_score(data)
-	
 	_move_card_between_arrays(data, hand, pot_cards)
 	
 	_draw_card(hand, location)
+	
+	_calculate_new_pot_score(data)
 
 	ui_manager.update_pot_total(current_pot_score)
 	ui_manager.update_pot_texture(data.get_face_texture())
 
-	if current_phase == GamePhase.PLAYER_TURN: 
+	if current_phase == GamePhase.PLAYER_TURN:
+		if current_pot_score >= pot_cap:
+			player_score += current_pot_score
+			_reset_pot()
+		print("PLAYER HAND:")
+		for card_data in hand:
+			print(card_data.name)
 		_set_phase(GamePhase.AI_TURN)
+	
 	elif current_phase == GamePhase.AI_TURN:
+		if current_pot_score >= pot_cap:
+			opponent_score += current_pot_score
+			_reset_pot()
+		print("AI HAND")
+		for card_data in hand:
+			print(card_data.name)
 		_set_phase(GamePhase.PLAYER_TURN)
+
+func pass_play_resolution(phase: GamePhase) -> void:
+	if phase == GamePhase.PLAYER_TURN:
+		opponent_score += current_pot_score
+	elif phase == GamePhase.AI_TURN:
+		player_score += current_pot_score
+		ui_manager.update_score_label(player_score)
+
+	_reset_pot()
 
 func get_top_pot_card_value() -> int:
 	
@@ -188,7 +216,6 @@ func _on_card_card_clicked(data: CardData) -> void:
 		ui_manager.disable_player_hand(true)
 		ui_manager.card_play_tween_anim(data, ui_manager.CardLocation.PLAYER)
 		
-
 func _on_start_round_button_pressed() -> void:
 	_set_phase(GamePhase.PLAYER_TURN)
 
