@@ -1,5 +1,7 @@
 class_name FlowManager extends Node
 
+# TODO: Potentially implement showing the player if a card will bust the cap if played into the current pot. Maybe a different highlight or just the bust value. 
+
 @export var testing: bool = false
 @export var hand_size: int = 4
 @export var pot_cap: int = 200
@@ -25,9 +27,6 @@ var time_remaining: int = 20
 var player_score: int = 0
 var opponent_score: int = 0
 var current_pot_score: int = 0
-var pot_cards_total: int = 0
-var black_cards_sum: int = 0
-var red_cards_sum: int = 0
 #endregion
 
 var current_ladder_direction: RulesHelper.LadderDirection = RulesHelper.LadderDirection.ASCENDING
@@ -111,7 +110,7 @@ func _set_phase(next_phase: GamePhase) -> void:
 				_set_phase(GamePhase.PLAYER_TURN)
 				return
 			
-			var chosen_card: CardData = RulesHelper.ai_pick_card_to_play(playable)
+			var chosen_card: CardData = RulesHelper.ai_pick_card_to_play(playable, pot_cards, pot_cap)
 			ui_manager.card_play_tween_anim(chosen_card, ui_manager.CardLocation.OPPONENT)
 
 		GamePhase.ROUND_END:
@@ -142,25 +141,12 @@ func _move_card_between_arrays(data: CardData, current_array: Array[CardData], d
 	destination_array.append(current_card)
 
 func _calculate_new_pot_score(data: CardData) -> void:
-	
-	if data.get_card_color() == data.CardColor.RED:
-		red_cards_sum += data.rank
-
-	if data.get_card_color() == data.CardColor.BLACK:
-		black_cards_sum += data.rank
-
-	pot_cards_total += 1
-
-	# Pot Score = (Total Cards in Pot + Sum of Black Printed Ranks) × (Sum of Red Printed Ranks)
-	current_pot_score = RulesHelper.pot_scoring(pot_cards_total, black_cards_sum, red_cards_sum)
+	current_pot_score = RulesHelper.score_pot(pot_cards)
 
 func _reset_pot(cause: String) -> void:
 	print("--- POT RESET | REASON: %s ---" % cause)
 	pot_cards.clear()
 	current_pot_score = 0
-	pot_cards_total = 0
-	black_cards_sum = 0
-	red_cards_sum = 0
 	ui_manager.pot_reset_ui_update(current_pot_score)
 
 func resolve_play(data: CardData, hand: Array[CardData], location: UIManager.CardLocation):
@@ -175,8 +161,9 @@ func resolve_play(data: CardData, hand: Array[CardData], location: UIManager.Car
 	ui_manager.update_pot_texture(data.get_face_texture())
 
 	if current_phase == GamePhase.PLAYER_TURN:
-		if current_pot_score >= pot_cap:
+		if RulesHelper.pot_cap_check(current_pot_score, pot_cap):
 			player_score += current_pot_score
+			ui_manager.update_score_label(player_score)
 			_reset_pot("POT CAP")
 		print("PLAYER HAND:")
 		for card_data in hand:
@@ -184,7 +171,7 @@ func resolve_play(data: CardData, hand: Array[CardData], location: UIManager.Car
 		_set_phase(GamePhase.AI_TURN)
 	
 	elif current_phase == GamePhase.AI_TURN:
-		if current_pot_score >= pot_cap:
+		if RulesHelper.pot_cap_check(current_pot_score, pot_cap):
 			opponent_score += current_pot_score
 			_reset_pot("POT CAP")
 		print("AI HAND")

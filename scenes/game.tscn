@@ -46,7 +46,6 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_bmwgd")
 [node name="FlowManager" type="Node" parent="." unique_id=1035726655]
 script = ExtResource("1_lnu2h")
 testing = true
-hand_size = 5
 
 [node name="UIManager" type="Node" parent="FlowManager" unique_id=729961808]
 unique_name_in_owner = true
